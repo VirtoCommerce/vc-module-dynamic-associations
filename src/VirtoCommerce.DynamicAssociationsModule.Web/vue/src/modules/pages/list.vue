@@ -202,12 +202,13 @@ function openDetails(id?: string) {
 const { loading: deleting, action: deleteItems } = useAsync(async (ids?: string[]) => client.deleteAssociation(ids ?? []));
 
 async function remove(list: Association[]) {
-  if (!(await showConfirmation(t("DYNAMIC_ASSOCIATIONS.ALERTS.DELETE")))) return;
-  await closeChildren();
-  // a failed delete is shown by useAsync; either way the list shows what is left
-  await deleteItems(list.map((x) => x.id!)).catch(() => undefined);
-  selection.value = [];
-  await load();
+  await closeChildren(async () => {
+    if (!(await showConfirmation(t("DYNAMIC_ASSOCIATIONS.ALERTS.DELETE")))) return;
+    // a failed delete is shown by useAsync; either way the list shows what is left
+    await deleteItems(list.map((x) => x.id!)).catch(() => undefined);
+    selection.value = [];
+    await load();
+  });
 }
 
 // legacy: the row context menu's Delete
@@ -231,8 +232,7 @@ const bladeToolbar = ref<IBladeToolbar[]>([
     icon: "lucide-plus",
     permissions: "dynamic-association:create",
     async clickHandler() {
-      await closeChildren();
-      openDetails();
+      await closeChildren(() => openDetails());
     },
   },
   {
