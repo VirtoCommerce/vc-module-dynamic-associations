@@ -187,8 +187,7 @@ const toolbar = computed<IBladeToolbar[]>(() => [
     disabled: !form.canSave.value,
     async clickHandler() {
       options.value?.onApply(clone(rule.value));
-      form.setBaseline();
-      await closeSelf();
+      await closeSelf({ force: true });
     },
   },
   {
