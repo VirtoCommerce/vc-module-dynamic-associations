@@ -40,7 +40,7 @@
 
 <script setup lang="ts">
 // dynamicAssociation-viewer: the products a rule selects (preview → product ids → products)
-import { useAsync, useBlade, useDataTablePagination, useFunctions, useLatestRequest, type IBladeToolbar } from "@vc-shell/framework";
+import { absoluteUrl, useAsync, useBlade, useDataTablePagination, useFunctions, useLatestRequest, type IBladeToolbar } from "@vc-shell/framework";
 import { VcBlade, VcColumn, VcDataTable } from "@vc-shell/framework/ui";
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -67,9 +67,6 @@ const keyword = ref("");
 const pagination = useDataTablePagination({ pageSize: PAGE_SIZE, totalCount });
 const search = useLatestRequest();
 
-// relative asset urls would resolve under /apps/admin-shell/
-const assetUrl = (url?: string) => (!url || /^([a-z][a-z0-9+.-]*:|\/)/i.test(url) ? url : "/" + url);
-
 const { loading, action: load } = useAsync(async () => {
   if (!options.value?.query) return;
   const found = await search.latest(
@@ -83,7 +80,7 @@ const { loading, action: load } = useAsync(async () => {
   items.value = ids
     .map((id) => products.find((p) => p.id === id))
     .filter((p): p is Product => !!p)
-    .map((p) => ({ ...p, imgSrc: assetUrl(p.imgSrc) }));
+    .map((p) => ({ ...p, imgSrc: p.imgSrc && absoluteUrl(p.imgSrc) }));
   totalCount.value = found.totalCount ?? 0;
 });
 
