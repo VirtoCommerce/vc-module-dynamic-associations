@@ -146,18 +146,11 @@ const { getPropertyValue, setPropertyValue, loadDictionaries } = useDynamicPrope
       .results,
 });
 
-// VcMultivalue (non-dictionary multivalue) labels its chips by `title`, the property values carry `value`
-const isFreeMultivalue = (p: RuleProperty) => !!p.multivalue && !p.dictionary;
 function valueOf(property: RuleProperty) {
-  const value = getPropertyValue(property as never, "en-US");
-  return isFreeMultivalue(property) && Array.isArray(value)
-    ? value.map((v) => ({ ...(v as object), title: (v as { value?: unknown }).value }))
-    : value;
+  return getPropertyValue(property as never, "en-US");
 }
 function onChange(property: RuleProperty, ev: unknown) {
   const change = (ev && typeof ev === "object" && "value" in ev ? { ...ev } : { value: ev }) as { value: unknown };
-  if (isFreeMultivalue(property) && Array.isArray(change.value))
-    change.value = change.value.map(({ title, ...v }: { title?: unknown; value?: unknown }) => ({ ...v, value: v.value ?? title }));
   setPropertyValue({ property, ...change } as Parameters<typeof setPropertyValue>[0]);
   // the search index holds a dictionary value's alias (legacy stored the alias as the value)
   if (property.dictionary) property.values = (property.values ?? []).map((v) => ({ ...v, value: v.alias ?? v.value }));
@@ -194,8 +187,7 @@ const toolbar = computed<IBladeToolbar[]>(() => [
     disabled: !form.canSave.value,
     async clickHandler() {
       options.value?.onApply(clone(rule.value));
-      form.setBaseline();
-      await closeSelf();
+      await closeSelf({ force: true });
     },
   },
   {
